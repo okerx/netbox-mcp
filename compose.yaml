@@ -1,0 +1,31 @@
+services:
+  netbox-mcp:
+    build: .
+    init: true
+    environment:
+      NETBOX_URL: ${NETBOX_URL:?Set NETBOX_URL in .env}
+      NETBOX_TOKEN: ${NETBOX_TOKEN:-}
+      NETBOX_AUTH_SCHEME: ${NETBOX_AUTH_SCHEME:-auto}
+      NETBOX_TIMEOUT_MS: ${NETBOX_TIMEOUT_MS:-10000}
+      NETBOX_WRITE_RESOURCES: ${NETBOX_WRITE_RESOURCES:-}
+      NETBOX_WRITE_TOKEN: ${NETBOX_WRITE_TOKEN:-}
+      NETBOX_AUDIT_DB: /var/lib/netbox-mcp/changes.sqlite
+      MCP_HTTP_TOKEN: ${MCP_HTTP_TOKEN:?Set MCP_HTTP_TOKEN in .env}
+      MCP_ALLOWED_HOSTS: ${MCP_ALLOWED_HOSTS:-}
+    ports:
+      - "127.0.0.1:${MCP_PUBLISH_PORT:-3000}:3000"
+    read_only: true
+    stop_grace_period: 70s
+    volumes:
+      - audit:/var/lib/netbox-mcp
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+    healthcheck:
+      test: [CMD, node, -e, "fetch('http://127.0.0.1:3000/healthz').then(r => { if (!r.ok) process.exitCode = 1 }).catch(() => { process.exitCode = 1 })"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 5s
+
+volumes:
+  audit:

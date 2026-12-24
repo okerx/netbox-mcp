@@ -1,0 +1,11 @@
+/node_modules/
+/dist/
+/.env
+/.env.*
+!/.env.example
+/*.tgz
+npm-debug.log*
+*.sqlite
+*.sqlite-wal
+*.sqlite-shm
+.idea/
